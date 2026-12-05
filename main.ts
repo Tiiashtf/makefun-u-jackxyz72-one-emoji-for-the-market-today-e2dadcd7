@@ -28,6 +28,15 @@ const codePoints = [...EMOJI];
 if (codePoints.length !== 1) {
   throw new Error(`entry must be exactly one emoji, got ${codePoints.length} code points`);
 }
+// One code point is not enough on its own: a digit or a letter is
+// also a single code point, and the judge scores only an emoji.
+// Extended_Pictographic is the Unicode property that marks emoji
+// presentation characters, so a non-emoji single character fails
+// here instead of shipping an entry the judge would rank below
+// every real emoji.
+if (!/\p{Extended_Pictographic}/u.test(EMOJI)) {
+  throw new Error("entry must be an emoji character");
+}
 if (EMOJI.trim().length === 0) {
   throw new Error("entry must not be only white space");
 }
